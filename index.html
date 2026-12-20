@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yılbaşı çekilişi</title>
+<meta name="claude:search" content="Uzaktan yılbaşı hediye çekilişi (Secret Santa) sayfası. Düzenleyen isimleri yazar, sayfa herkes için gizli bir kişisel link üretir; her kişi kendi linkini açıp torbadan kime hediye alacağını çeker. Kimin kimi çektiğini kimse görmez. Koyu çam yeşili zemin, kırmızı ve altın renkli torba çizimi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f3b2e,#08241c);--panel:light-dark(#fffaf0,#132e25);--ink:light-dark(#1c2a24,#f3efe4);--muted:light-dark(#5b6a63,#a9b8b0);--red:#c8102e;--gold:#e8b23a;--line:light-dark(#e4dccb,#2a4a3e);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+header.top{color:#f6efdc;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+header.top h1{font-size:clamp(36px,6vw,54px);color:#fff}
+header.top p{color:#d8e6dd;max-width:34em;font-size:17px}
+.bag{width:100%;max-width:340px;justify-self:center}
+.panel{background:var(--panel);border-radius:22px;padding:24px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:26px}
+label{font-weight:700;display:block;margin:14px 0 6px}
+.hint{color:var(--muted);font-size:14px;margin:4px 0 0}
+textarea,input[type=text]{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:light-dark(#fff,#0d241c);color:var(--ink)}
+textarea{min-height:190px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible,a.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button,a.btn{font:700 16px Nunito,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--red);color:var(--on);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.ghost,a.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+a.wa{background:#1f8f4e}
+button.big{font-size:19px;padding:14px 26px;width:100%;margin-top:18px}
+.err{color:var(--red);font-weight:700;min-height:1.5em;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ul.links{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+ul.links li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+ul.links .nm{font-weight:700;font-size:17px}
+ul.links input{font-size:13px;padding:6px 8px;margin-top:6px}
+.steps{display:grid;gap:10px;margin:10px 0 0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.steps b{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#3a2a00;display:grid;place-items:center;font-family:"Baloo 2"}
+.done{display:none}
+/* çekiş ekranı */
+.draw{max-width:560px;margin:20px auto 0;text-align:center}
+.draw h1{color:#fff;font-size:clamp(34px,7vw,50px)}
+.draw p.lead{color:#d8e6dd;font-size:18px}
+.stage{position:relative;height:330px;margin:10px auto 0;max-width:340px}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.slip{position:absolute;left:50%;top:40%;width:250px;margin-left:-125px;background:#fffdf6;color:#1c2a24;border-radius:10px;padding:18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(40px) scale(.4);opacity:0;transition:transform .9s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+.slip.up{transform:translateY(-120px) scale(1);opacity:1}
+.slip small{display:block;color:#6b5a2a;font-weight:700}
+.slip strong{display:block;font:800 36px/1.1 "Baloo 2",sans-serif;color:var(--red);margin-top:4px;overflow-wrap:anywhere}
+.shake{animation:sh .5s ease-in-out 3}
+@keyframes sh{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.info{margin-top:18px;text-align:start}
+.info p{margin:6px 0}
+@media(prefers-reduced-motion:reduce){.slip{transition:none}.shake{animation:none}}
+@media(max-width:760px){header.top,.grid{grid-template-columns:minmax(0,1fr)}.bag{max-width:220px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+<!-- DÜZENLEYEN EKRANI -->
+<section id="organizer">
+  <header class="top">
+    <div>
+      <h1>Uzaktan yılbaşı çekilişi</h1>
+      <p>İsimleri torbaya at, herkese kendi gizli linkini gönder. Herkes linkini açıp kime hediye alacağını çeker. Kimin kimi çektiğini sen dahil kimse görmez.</p>
+    </div>
+    <svg class="bag" viewBox="0 0 300 300" aria-hidden="true">
+      <ellipse cx="150" cy="278" rx="110" ry="12" fill="#000" opacity=".25"/>
+      <rect x="92" y="40" width="44" height="64" rx="4" fill="#fffdf6" transform="rotate(-14 114 72)"/>
+      <rect x="150" y="34" width="44" height="64" rx="4" fill="#fff3d6" transform="rotate(10 172 66)"/>
+      <rect x="122" y="28" width="44" height="64" rx="4" fill="#fffdf6"/>
+      <path d="M70 120 Q60 270 150 272 Q240 270 230 120 Q190 104 150 108 Q110 104 70 120Z" fill="#c8102e"/>
+      <path d="M70 120 Q150 140 230 120 L226 140 Q150 160 74 140Z" fill="#9e0b23"/>
+      <path d="M96 118 Q150 132 204 118" stroke="#e8b23a" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <circle cx="150" cy="128" r="11" fill="#e8b23a"/>
+      <path d="M150 128 l-26 26 M150 128 l24 28" stroke="#e8b23a" stroke-width="8" stroke-linecap="round"/>
+      <g fill="#e8b23a" opacity=".9"><circle cx="110" cy="200" r="5"/><circle cx="190" cy="180" r="4"/><circle cx="160" cy="230" r="5"/><circle cx="125" cy="245" r="3"/></g>
+    </svg>
+  </header>
+
+  <div class="grid">
+    <form class="panel" id="setup">
+      <h2>1. İsimleri yaz</h2>
+      <label for="names">Katılanlar (her satıra bir isim)</label>
+      <textarea id="names" placeholder="Melih&#10;Ayşe&#10;Can&#10;Zeynep"></textarea>
+      <label for="excl">Birbirini çekmesin (isteğe bağlı)</label>
+      <input type="text" id="excl" placeholder="Örnek: Ayşe-Can, Zeynep-Mert">
+      <p class="hint">Sevgililer veya kardeşler gibi. Çiftleri virgülle ayır.</p>
+      <label for="budget">Hediye bütçesi (isteğe bağlı)</label>
+      <input type="text" id="budget" placeholder="Örnek: 500 TL civarı">
+      <label for="when">Hediyeleşme günü (isteğe bağlı)</label>
+      <input type="text" id="when" placeholder="Örnek: 31 Aralık, görüntülü aramada">
+      <button class="big" type="submit">Çekilişi hazırla</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+
+    <div class="panel">
+      <div id="howto">
+        <h2>Nasıl çalışıyor?</h2>
+        <ul class="steps">
+          <li><b>1</b><span>Herkesin adını yaz ve <em>Çekilişi hazırla</em>'ya bas. Eşleşmeler o anda gizlice yapılır, ekranda gösterilmez.</span></li>
+          <li><b>2</b><span>Her isim için kişiye özel bir link çıkar. Linki WhatsApp'tan veya kopyalayıp o kişiye gönder.</span></li>
+          <li><b>3</b><span>Kişi linki açar, torbadan kâğıdını çeker ve kime hediye alacağını görür. Kimse kendi adını çekmez.</span></li>
+        </ul>
+        <p class="hint">Kendi linkin de listede olacak. Sürpriz bozulmasın diye başkalarının linkine tıklama.</p>
+      </div>
+      <div id="result" class="done">
+        <h2>2. Linkleri gönder</h2>
+        <p class="hint">Her linki sadece adı yazan kişiye gönder. Linkler bu tarayıcıda saklanır, sayfayı kapatsan da geri gelir.</p>
+        <ul class="links" id="links"></ul>
+        <div class="row" style="margin-top:16px">
+          <button class="ghost" type="button" id="reset">Yeni çekiliş yap</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ÇEKİŞ EKRANI -->
+<section id="drawer" class="done">
+  <div class="draw">
+    <h1 id="dTitle">Merhaba!</h1>
+    <p class="lead" id="dLead"></p>
+    <div class="stage" id="stage">
+      <svg viewBox="0 0 300 300" aria-hidden="true">
+        <ellipse cx="150" cy="282" rx="115" ry="12" fill="#000" opacity=".25"/>
+        <path d="M60 120 Q48 276 150 278 Q252 276 240 120 Q195 102 150 106 Q105 102 60 120Z" fill="#c8102e"/>
+        <path d="M60 120 Q150 142 240 120 L236 142 Q150 164 64 142Z" fill="#9e0b23"/>
+        <ellipse cx="150" cy="118" rx="86" ry="14" fill="#5e0715"/>
+        <g fill="#e8b23a" opacity=".9"><circle cx="105" cy="205" r="5"/><circle cx="195" cy="185" r="4"/><circle cx="160" cy="236" r="5"/><circle cx="122" cy="250" r="3"/></g>
+      </svg>
+      <div class="slip" id="slip"><small>Hediye alacağın kişi</small><strong id="who"></strong></div>
+    </div>
+    <div id="confirm" class="row" style="justify-content:center">
+      <button type="button" id="yes">Evet, benim</button>
+    </div>
+    <button type="button" class="big done" id="pull" style="max-width:340px">Torbadan çek</button>
+    <div class="panel info done" id="extra"></div>
+    <p class="hint" style="color:#d8e6dd;margin-top:18px">Bu kâğıdı kimseye gösterme. Linki tekrar açarsan aynı ismi görürsün.</p>
+  </div>
+</section>
+
+</div>
+
+<script>
+{
+const BASE = "";
+const $ = id => document.getElementById(id);
+const store = { get(){ try{ return JSON.parse(localStorage.getItem("cekilis-v1")||"null") }catch(e){ return null } }, set(v){ try{ localStorage.setItem("cekilis-v1", JSON.stringify(v)) }catch(e){} }, del(){ try{ localStorage.removeItem("cekilis-v1") }catch(e){} } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+/* Linkin içindeki veri: okunmasın diye karıştırılmış, sadece harf/rakam */
+function enc(obj){
+  const b = new TextEncoder().encode(JSON.stringify(obj));
+  const salt = crypto.getRandomValues(new Uint8Array(4));
+  const out = [...salt, ...b.map((x,i) => x ^ salt[i%4] ^ ((i*37+11)&255))];
+  return "c" + out.map(x => x.toString(16).padStart(2,"0")).join("");
+}
+function dec(h){
+  if(!/^c([0-9a-f]{2}){5,}$/.test(h)) return null;
+  const a = h.slice(1).match(/../g).map(x => parseInt(x,16));
+  const salt = a.slice(0,4);
+  const b = new Uint8Array(a.slice(4).map((x,i) => x ^ salt[i%4] ^ ((i*37+11)&255)));
+  try{ return JSON.parse(new TextDecoder().decode(b)) }catch(e){ return null }
+}
+
+const norm = s => s.trim().toLocaleLowerCase("tr");
+
+function match(names, bans){
+  const n = names.length;
+  for(let t=0; t<20000; t++){
+    const p = names.slice();
+    for(let i=n-1;i>0;i--){ const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i+1); [p[i],p[j]] = [p[j],p[i]]; }
+    let ok = true;
+    for(let i=0;i<n;i++){ const a = norm(names[i]), b = norm(p[i]); if(a===b || bans.has(a+"|"+b)){ ok=false; break; } }
+    if(ok) return names.map((g,i) => [g, p[i]]);
+  }
+  return null;
+}
+
+function baseUrl(){ return BASE || location.href.split("#")[0]; }
+
+function renderLinks(list){
+  $("links").innerHTML = list.map((x,i) => {
+    const url = baseUrl() + "#" + x.h;
+    const msg = `Merhaba ${x.g}! Yılbaşı çekilişi için kendi linkin bu, aç ve torbadan çek. Başkasına gösterme: ${url}`;
+    return `<li><div style="flex:1 1 220px"><div class="nm">${esc(x.g)}</div><input type="text" readonly value="${esc(url)}" aria-label="${esc(x.g)} linki" id="u${i}"></div>
+      <div class="row"><button type="button" class="ghost" data-copy="${i}">Kopyala</button>
+      <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a></div></li>`;
+  }).join("");
+  $("howto").classList.add("done");
+  $("result").classList.remove("done");
+}
+
+$("links").addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]"); if(!b) return;
+  const inp = $("u"+b.dataset.copy);
+  try{ await navigator.clipboard.writeText(inp.value); b.textContent = "Kopyalandı"; }
+  catch(err){ inp.focus(); inp.select(); b.textContent = "Seçildi, kopyala"; }
+  setTimeout(() => b.textContent = "Kopyala", 2000);
+});
+
+$("setup").addEventListener("submit", e => {
+  e.preventDefault();
+  $("err").textContent = "";
+  const names = $("names").value.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+  const seen = new Set();
+  for(const n of names){ if(seen.has(norm(n))){ $("err").textContent = `"${n}" iki kez yazılmış. İsimler farklı olmalı (gerekirse soyadının baş harfini ekle).`; return; } seen.add(norm(n)); }
+  if(names.length < 3){ $("err").textContent = "En az 3 kişi gerekli, yoksa kimin kimi çektiği belli olur."; return; }
+  const bans = new Set();
+  for(const pair of $("excl").value.split(",")){
+    const [a,b] = pair.split("-").map(s => s && norm(s));
+    if(!a || !b) continue;
+    if(!seen.has(a) || !seen.has(b)){ $("err").textContent = `"${pair.trim()}" çiftindeki isimler listede yok.`; return; }
+    bans.add(a+"|"+b); bans.add(b+"|"+a);
+  }
+  const m = match(names, bans);
+  if(!m){ $("err").textContent = "Bu kısıtlamalarla eşleşme yapılamıyor. Birbirini çekmesin listesini azalt."; return; }
+  const extra = { b: $("budget").value.trim(), d: $("when").value.trim() };
+  const list = m.map(([g,r]) => ({ g, h: enc({ g, r, ...extra }) }));
+  store.set({ list });
+  renderLinks(list);
+});
+
+$("reset").addEventListener("click", () => {
+  if($("reset").dataset.sure !== "1"){ $("reset").dataset.sure = "1"; $("reset").textContent = "Emin misin? Eski linkler geçersiz olmaz ama yeni eşleşme yapılır. Tekrar bas"; return; }
+  store.del(); $("reset").dataset.sure = ""; $("reset").textContent = "Yeni çekiliş yap";
+  $("result").classList.add("done"); $("howto").classList.remove("done");
+});
+
+/* Çekiş ekranı */
+let cur = null;
+function route(){
+  const h = location.hash.slice(1);
+  cur = h ? dec(h) : null;
+  if(!cur){
+    $("drawer").classList.add("done"); $("organizer").classList.remove("done");
+    const s = store.get(); if(s && s.list) renderLinks(s.list);
+    return;
+  }
+  $("organizer").classList.add("done"); $("drawer").classList.remove("done");
+  $("dTitle").textContent = `Merhaba ${cur.g}!`;
+  $("dLead").textContent = `Bu link ${cur.g} için. Sen ${cur.g} misin?`;
+  $("confirm").classList.remove("done"); $("pull").classList.add("done");
+  $("slip").classList.remove("up"); $("extra").classList.add("done");
+  $("who").textContent = cur.r;
+}
+$("yes").addEventListener("click", () => {
+  $("confirm").classList.add("done"); $("pull").classList.remove("done");
+  $("dLead").textContent = "Elini torbaya at ve bir kâğıt çek.";
+});
+$("pull").addEventListener("click", () => {
+  $("pull").classList.add("done");
+  const st = $("stage"); st.classList.add("shake");
+  setTimeout(() => {
+    st.classList.remove("shake");
+    $("slip").classList.add("up");
+    $("dLead").textContent = "İşte çektiğin isim:";
+    const box = $("extra"); box.textContent = "";
+    if(cur.b){ const p = document.createElement("p"); p.innerHTML = "<b>Bütçe:</b> "; p.append(cur.b); box.append(p); }
+    if(cur.d){ const p = document.createElement("p"); p.innerHTML = "<b>Hediyeleşme:</b> "; p.append(cur.d); box.append(p); }
+    if(cur.b || cur.d) box.classList.remove("done");
+  }, 1500);
+});
+addEventListener("hashchange", route);
+route();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#names,#excl,#budget,#when').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
